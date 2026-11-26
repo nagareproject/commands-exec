@@ -37,20 +37,18 @@ class Commands(command.Commands):
 
 
 class IPythonShell:
-    """A IPython >= 7.20.0 interpreter."""
+    """A IPython >= 9.17 interpreter."""
 
-    def __init__(self, ipython, banner, prompt, ns):
-        class NagarePrompts(ipython.terminal.prompts.Prompts):
+    def __init__(self, terminal, banner, prompt, ns):
+        class NagarePrompts(terminal.prompts.Prompts):
             def in_prompt_tokens(self, cli=None):
                 return [
-                    (ipython.terminal.prompts.Token.Prompt, 'Nagare%s [' % prompt),
-                    (ipython.terminal.prompts.Token.PromptNum, str(self.shell.execution_count)),
-                    (ipython.terminal.prompts.Token.Prompt, ']: '),
+                    (terminal.prompts.Token.Prompt, 'Nagare%s [' % prompt),
+                    (terminal.prompts.Token.PromptNum, str(self.shell.execution_count)),
+                    (terminal.prompts.Token.Prompt, ']: '),
                 ]
 
-        self.shell = ipython.terminal.embed.InteractiveShellEmbed.instance(
-            banner1=banner, user_ns=ns, confirm_exit=False
-        )
+        self.shell = terminal.embed.InteractiveShellEmbed.instance(banner1=banner, user_ns=ns, confirm_exit=False)
         self.shell.prompts = NagarePrompts(self.shell)
 
     def __call__(self):
@@ -157,11 +155,12 @@ def create_python_shell(plain, banner, prompt, **ns):
             return
 
         try:
-            import IPython
+            from IPython import terminal
+            from IPython.terminal import embed
         except ImportError:
             pass
         else:
-            IPythonShell(IPython, banner, prompt, ns)()
+            IPythonShell(terminal, banner, prompt, ns)()
             return
 
     try:
